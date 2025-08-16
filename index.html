@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VocabMaster - English Vocabulary Learning</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-book"></i> VocabMaster</h1>
+                <div class="header-stats">
+                    <div class="stat">
+                        <i class="fas fa-trophy"></i>
+                        <span id="total-score">0</span>
+                    </div>
+                    <div class="stat">
+                        <i class="fas fa-fire"></i>
+                        <span id="streak-count">0</span>
+                    </div>
+                    <div class="theme-toggle">
+                        <button id="theme-toggle-btn" class="theme-btn" title="Toggle Dark/Light Mode">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-section="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-tab" data-section="add-word">
+                <i class="fas fa-plus"></i>
+                <span>Add Word</span>
+            </button>
+            <button class="nav-tab" data-section="practice">
+                <i class="fas fa-dumbbell"></i>
+                <span>Practice</span>
+            </button>
+            <button class="nav-tab" data-section="progress">
+                <i class="fas fa-chart-line"></i>
+                <span>Progress</span>
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="dashboard-grid">
+                    <div class="welcome-card">
+                        <h2>Welcome to VocabMaster!</h2>
+                        <p>Start learning English vocabulary with our interactive methods.</p>
+                        <div class="quick-stats">
+                            <div class="quick-stat">
+                                <span class="stat-number" id="total-words">0</span>
+                                <span class="stat-label">Total Words</span>
+                            </div>
+                            <div class="quick-stat">
+                                <span class="stat-number" id="mastered-words">0</span>
+                                <span class="stat-label">Mastered</span>
+                            </div>
+                            <div class="quick-stat">
+                                <span class="stat-number" id="accuracy-rate">0%</span>
+                                <span class="stat-label">Accuracy</span>
+                            </div>
+                            <div class="quick-stat">
+                                <span class="stat-number" id="daily-streak">0</span>
+                                <span class="stat-label">Day Streak</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="practice-modes">
+                        <h3>Practice Modes</h3>
+                        <div class="mode-grid">
+                            <button class="mode-card" data-mode="translation">
+                                <i class="fas fa-language"></i>
+                                <h4>Translation</h4>
+                                <p>English ↔ Native Language</p>
+                            </button>
+                            <button class="mode-card" data-mode="listening">
+                                <i class="fas fa-headphones"></i>
+                                <h4>Listening</h4>
+                                <p>Audio Pronunciation</p>
+                            </button>
+                            <button class="mode-card" data-mode="writing">
+                                <i class="fas fa-pen"></i>
+                                <h4>Writing</h4>
+                                <p>Type the Word</p>
+                            </button>
+                            <button class="mode-card" data-mode="reverse">
+                                <i class="fas fa-exchange-alt"></i>
+                                <h4>Reverse</h4>
+                                <p>Native → English</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="vocabulary-tools">
+                        <h3>Vocabulary Tools</h3>
+                        <div class="tools-grid">
+                            <button class="tool-btn" onclick="app.exportVocabulary()">
+                                <i class="fas fa-download"></i>
+                                Export Words
+                            </button>
+                            <button class="tool-btn" onclick="document.getElementById('import-file').click()">
+                                <i class="fas fa-upload"></i>
+                                Import Words
+                            </button>
+                            <button class="tool-btn" onclick="app.showWordOfTheDay()">
+                                <i class="fas fa-star"></i>
+                                Word of Day
+                            </button>
+                            <button class="tool-btn" onclick="app.practiceWeakWords()">
+                                <i class="fas fa-target"></i>
+                                Practice Weak
+                            </button>
+                        </div>
+                        <input type="file" id="import-file" accept=".json" style="display: none;" onchange="app.importVocabulary(event)">
+                    </div>
+
+                    <div class="recent-words">
+                        <div class="words-header">
+                            <h3>Your Vocabulary</h3>
+                            <div class="search-box">
+                                <input type="text" id="word-search" placeholder="Search words..." class="search-input">
+                                <i class="fas fa-search search-icon"></i>
+                            </div>
+                        </div>
+                        <div class="word-filters">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="recent">Recent</button>
+                            <button class="filter-btn" data-filter="practicing">Practicing</button>
+                            <button class="filter-btn" data-filter="mastered">Mastered</button>
+                        </div>
+                        <div id="recent-words-list" class="word-list">
+                            <div class="empty-state">
+                                <i class="fas fa-book-open"></i>
+                                <p>No words added yet. Start by adding your first vocabulary word!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Word Section -->
+            <section id="add-word" class="section">
+                <div class="form-container">
+                    <h2>Add New Vocabulary Word</h2>
+                    <form id="add-word-form" class="word-form">
+                        <div class="form-group">
+                            <label for="english-word">English Word</label>
+                            <input type="text" id="english-word" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="native-translation">Native Translation</label>
+                            <input type="text" id="native-translation" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="difficulty-level">Difficulty Level</label>
+                            <select id="difficulty-level" required>
+                                <option value="">Select Level</option>
+                                <option value="A1">A1 - Beginner</option>
+                                <option value="A2">A2 - Elementary</option>
+                                <option value="B1">B1 - Intermediate</option>
+                                <option value="B2">B2 - Upper Intermediate</option>
+                                <option value="C1">C1 - Advanced</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pronunciation">Pronunciation (Phonetic)</label>
+                            <input type="text" id="pronunciation" placeholder="e.g., /həˈləʊ/">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="example-sentence">Example Sentence</label>
+                            <textarea id="example-sentence" rows="3" placeholder="Enter an example sentence using this word"></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" id="test-pronunciation" class="btn-secondary">
+                                <i class="fas fa-volume-up"></i> Test Pronunciation
+                            </button>
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-plus"></i> Add Word
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Practice Section -->
+            <section id="practice" class="section">
+                <div class="practice-header">
+                    <h2>Practice & Quiz Mode</h2>
+                    <div class="practice-tabs">
+                        <button class="practice-tab active" data-tab="quick-practice">Quick Practice</button>
+                        <button class="practice-tab" data-tab="custom-quiz">Custom Quiz</button>
+                    </div>
+                </div>
+
+                <!-- Quick Practice Tab -->
+                <div id="quick-practice" class="practice-tab-content active">
+                    <div class="practice-controls">
+                        <select id="practice-level-filter">
+                            <option value="">All Levels</option>
+                            <option value="A1">A1</option>
+                            <option value="A2">A2</option>
+                            <option value="B1">B1</option>
+                            <option value="B2">B2</option>
+                            <option value="C1">C1</option>
+                        </select>
+                        <select id="practice-mode-select">
+                            <option value="translation">Translation</option>
+                            <option value="listening">Listening</option>
+                            <option value="writing">Writing</option>
+                            <option value="reverse">Reverse Translation</option>
+                            <option value="mixed">Mixed (All Types)</option>
+                        </select>
+                        <button id="start-practice" class="btn-primary">Start Practice</button>
+                    </div>
+                </div>
+
+                <!-- Custom Quiz Tab -->
+                <div id="custom-quiz" class="practice-tab-content">
+                    <div class="custom-quiz-builder">
+                        <div class="quiz-header">
+                            <h3>Build Your Custom Quiz</h3>
+                            <p>Select words and quiz types for a personalized learning experience</p>
+                        </div>
+                        
+                        <div class="quiz-options">
+                            <div class="quiz-settings">
+                                <h4>Quiz Settings</h4>
+                                <div class="settings-grid">
+                                    <div class="setting-group">
+                                        <label>Quiz Types:</label>
+                                        <div class="checkbox-group">
+                                            <label><input type="checkbox" id="quiz-translation" checked> Translation</label>
+                                            <label><input type="checkbox" id="quiz-listening" checked> Listening</label>
+                                            <label><input type="checkbox" id="quiz-writing" checked> Writing</label>
+                                            <label><input type="checkbox" id="quiz-reverse" checked> Reverse</label>
+                                        </div>
+                                    </div>
+                                    <div class="setting-group">
+                                        <label for="questions-per-word">Questions per word:</label>
+                                        <select id="questions-per-word">
+                                            <option value="1">1 question</option>
+                                            <option value="2" selected>2 questions</option>
+                                            <option value="3">3 questions</option>
+                                            <option value="4">All types (4 questions)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="word-selection">
+                            <div class="selection-header">
+                                <h4>Select Words for Quiz</h4>
+                                <div class="selection-controls">
+                                    <button id="select-all-words" class="btn-secondary">Select All</button>
+                                    <button id="clear-selection" class="btn-secondary">Clear All</button>
+                                    <select id="word-filter-level">
+                                        <option value="">All Levels</option>
+                                        <option value="A1">A1</option>
+                                        <option value="A2">A2</option>
+                                        <option value="B1">B1</option>
+                                        <option value="B2">B2</option>
+                                        <option value="C1">C1</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="word-selection-list" class="word-selection-grid">
+                                <!-- Words will be populated here -->
+                            </div>
+                        </div>
+
+                        <div class="quiz-start">
+                            <div class="quiz-summary">
+                                <span id="selected-count">0</span> words selected
+                                • <span id="total-questions">0</span> total questions
+                            </div>
+                            <button id="start-custom-quiz" class="btn-primary" disabled>Start Custom Quiz</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="practice-area" class="practice-area hidden">
+                    <div class="practice-info">
+                        <div class="practice-score">
+                            <span>Score: <span id="current-score">0</span></span>
+                            <span>Question: <span id="question-number">1</span> / <span id="total-questions">10</span></span>
+                        </div>
+                        <div class="practice-level">
+                            <span id="current-word-level" class="level-badge">A1</span>
+                        </div>
+                    </div>
+
+                    <div id="question-container" class="question-container">
+                        <!-- Dynamic content based on practice mode -->
+                    </div>
+
+                    <div class="practice-actions">
+                        <button id="skip-question" class="btn-secondary">Skip</button>
+                        <button id="submit-answer" class="btn-primary">Submit</button>
+                    </div>
+
+                    <div id="feedback" class="feedback hidden">
+                        <!-- Feedback content -->
+                    </div>
+                </div>
+
+                <div id="practice-results" class="practice-results hidden">
+                    <h3>Practice Complete!</h3>
+                    <div class="results-summary">
+                        <div class="result-stat">
+                            <span class="result-number" id="final-score">0</span>
+                            <span class="result-label">Final Score</span>
+                        </div>
+                        <div class="result-stat">
+                            <span class="result-number" id="correct-answers">0</span>
+                            <span class="result-label">Correct</span>
+                        </div>
+                        <div class="result-stat">
+                            <span class="result-number" id="incorrect-answers">0</span>
+                            <span class="result-label">Incorrect</span>
+                        </div>
+                    </div>
+                    <button id="practice-again" class="btn-primary">Practice Again</button>
+                </div>
+            </section>
+
+            <!-- Progress Section -->
+            <section id="progress" class="section">
+                <div class="progress-header">
+                    <h2>Learning Progress</h2>
+                    <div class="progress-filters">
+                        <select id="progress-level-filter">
+                            <option value="">All Levels</option>
+                            <option value="A1">A1</option>
+                            <option value="A2">A2</option>
+                            <option value="B1">B1</option>
+                            <option value="B2">B2</option>
+                            <option value="C1">C1</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="progress-overview">
+                    <div class="progress-card">
+                        <h3>Overall Progress</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="overall-progress"></div>
+                        </div>
+                        <p><span id="overall-percentage">0%</span> of words mastered</p>
+                    </div>
+
+                    <div class="level-progress">
+                        <h3>Progress by Level</h3>
+                        <div id="level-progress-bars" class="level-bars">
+                            <!-- Dynamic level progress bars -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="word-details">
+                    <h3>Word Details</h3>
+                    <div id="progress-word-list" class="progress-words">
+                        <!-- Dynamic word progress list -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Audio element for pronunciation -->
+    <audio id="pronunciation-audio" preload="none"></audio>
+
+    <script src="script.js"></script>
+</body>
+</html>
